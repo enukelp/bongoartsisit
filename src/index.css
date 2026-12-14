@@ -1,0 +1,195 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Size-adjusted fallback faces to prevent CLS when Yatra One & Mukta swap in */
+@font-face {
+  font-family: 'Yatra One Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 103%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Mukta Fallback';
+  src: local('Segoe UI'), local('Arial');
+  size-adjust: 97%;
+  ascent-override: 102%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+
+:root,
+[data-theme='dark'] {
+  --color-page: #222831;
+  --color-surface: #2d333c;
+  --color-raised: #393e46;
+  --color-text: #dfd0b8;
+  --color-muted: #b3a895;
+  --color-accent: #f0642a;
+  --color-on-accent: #222831;
+  --color-line: #948979;
+  --color-hairline: rgba(223, 208, 184, 0.22);
+  --color-focus-ring: #dfd0b8;
+  --color-stud: #c9c6bf;
+
+  /* Inside the studded frame always maintains high-contrast dark/warm ink */
+  --color-frame-line: #948979;
+  --color-frame-text: #dfd0b8;
+}
+
+[data-theme='light'] {
+  --color-page: #e9dfcb;
+  --color-surface: #dfd0b8;
+  --color-raised: #d3c3a8;
+  --color-text: #222831;
+  --color-muted: #4f4b43;
+  --color-accent: #a93212;
+  --color-on-accent: #f4ecdc;
+  --color-line: #7a6f5d;
+  --color-hairline: rgba(34, 40, 49, 0.3);
+  --color-focus-ring: #222831;
+  --color-stud: #c9c6bf;
+
+  --color-frame-line: #7a6f5d;
+  --color-frame-text: #222831;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-size: 17px;
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-page);
+    color: var(--color-text);
+    font-family: 'Mukta', 'Mukta Fallback', system-ui, sans-serif;
+    font-weight: 400;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Yatra One', 'Yatra One Fallback', Georgia, serif;
+    font-weight: 400;
+  }
+
+  /* Prompt override (d): 2px focus ring, 2px offset, sand on dark / ink on light */
+  :is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Studded frame: raised surface interior + sole allowed 1px line-colour ring */
+.studded-frame {
+  position: relative;
+  background-color: var(--color-raised);
+}
+
+.studded-frame-ring {
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
+/* Hard-edged wipe utility for buttons & underlines */
+.wipe-fill {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.group:hover .wipe-fill,
+.group:focus-visible .wipe-fill {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Text-roll hover for links (200ms hard wipe-in slide) */
+.text-roll-inner {
+  display: inline-block;
+  transition: transform 200ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.group:hover .text-roll-primary,
+.group:focus-visible .text-roll-primary {
+  transform: translateY(-105%);
+}
+
+.text-roll-clone {
+  transform: translateY(105%);
+}
+
+.group:hover .text-roll-clone,
+.group:focus-visible .text-roll-clone {
+  transform: translateY(0%);
+}
+
+/* View Transitions API hard clip-path wipe for theme switching (no fades) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation-name: theme-wipe-in;
+}
+
+@keyframes theme-wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Infinite marquee track (CSS keyframes driven smoothly; paused on hover or reduced-motion) */
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track,
+.marquee-wrap:focus-within .marquee-track,
+.is-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe-fill,
+  .text-roll-inner {
+    transition: none;
+  }
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
